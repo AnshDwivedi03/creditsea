@@ -1,0 +1,48 @@
+import mongoose, { Document, Schema } from 'mongoose';
+
+export interface IPayment extends Document {
+  _id: mongoose.Types.ObjectId;
+  loan: mongoose.Types.ObjectId;
+  utrNumber: string;
+  amount: number;
+  date: Date;
+  recordedBy: mongoose.Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const paymentSchema = new Schema<IPayment>(
+  {
+    loan: {
+      type: Schema.Types.ObjectId,
+      ref: 'LoanApplication',
+      required: true,
+    },
+    utrNumber: {
+      type: String,
+      required: [true, 'UTR number is required'],
+      unique: true,
+      trim: true,
+    },
+    amount: {
+      type: Number,
+      required: [true, 'Payment amount is required'],
+      min: [1, 'Payment amount must be positive'],
+    },
+    date: {
+      type: Date,
+      required: [true, 'Payment date is required'],
+    },
+    recordedBy: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+const Payment = mongoose.model<IPayment>('Payment', paymentSchema);
+export default Payment;
